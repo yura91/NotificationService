@@ -1,5 +1,6 @@
 package com.example.notificationservice.service;
 
+import com.example.notificationservice.event.NotificationSentEvent;
 import com.example.notificationservice.event.OrderCreatedEvent;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.amqp.core.Message;
@@ -12,9 +13,14 @@ import java.io.IOException;
 public class NotificationConsumer {
 
     private final ObjectMapper objectMapper;
+    private final NotificationEventPublisher eventPublisher;
 
-    public NotificationConsumer(ObjectMapper objectMapper) {
+    public NotificationConsumer(
+            ObjectMapper objectMapper,
+            NotificationEventPublisher eventPublisher
+    ) {
         this.objectMapper = objectMapper;
+        this.eventPublisher = eventPublisher;
     }
 
     @RabbitListener(queues = "notification.queue")
@@ -34,5 +40,15 @@ public class NotificationConsumer {
         System.out.println("Sending notification...");
         System.out.println("Notification sent!");
         System.out.println("================================");
+
+        NotificationSentEvent notificationEvent =
+                new NotificationSentEvent(
+                        event.getOrderId(),
+                        "Notification sent successfully"
+                );
+
+        eventPublisher.publishNotificationSent(notificationEvent);
+
+        System.out.println("Notification confirmation published!");
     }
 }

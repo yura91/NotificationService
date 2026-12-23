@@ -13,6 +13,7 @@ public class RabbitMQConfig {
     public static final String EXCHANGE = "orders.exchange";
     public static final String QUEUE = "notification.queue";
     public static final String ROUTING_KEY = "order.created";
+    public static final String NOTIFICATION_EXCHANGE = "notifications.exchange";
 
     @Bean
     public Queue notificationQueue() {
@@ -22,6 +23,11 @@ public class RabbitMQConfig {
     @Bean
     public DirectExchange ordersExchange() {
         return new DirectExchange(EXCHANGE);
+    }
+
+    @Bean
+    public DirectExchange notificationsExchange() {
+        return new DirectExchange(NOTIFICATION_EXCHANGE);
     }
 
     @Bean
