@@ -6,7 +6,6 @@ import org.springframework.amqp.core.DirectExchange;
 import org.springframework.amqp.core.Queue;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.amqp.rabbit.core.RabbitAdmin;
 
 @Configuration
 public class RabbitMQConfig {
@@ -23,13 +22,6 @@ public class RabbitMQConfig {
     @Bean
     public DirectExchange ordersExchange() {
         return new DirectExchange(EXCHANGE);
-    }
-
-    @Bean
-    public RabbitAdmin rabbitAdmin(
-            org.springframework.amqp.rabbit.connection.ConnectionFactory connectionFactory) {
-
-        return new RabbitAdmin(connectionFactory);
     }
 
     @Bean
