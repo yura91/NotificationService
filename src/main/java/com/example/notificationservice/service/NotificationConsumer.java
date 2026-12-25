@@ -1,7 +1,9 @@
 package com.example.notificationservice.service;
 
+import com.example.notificationservice.entity.ProcessedEvent;
 import com.example.notificationservice.event.NotificationSentEvent;
 import com.example.notificationservice.event.OrderCreatedEvent;
+import com.example.notificationservice.repository.ProcessedEventRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.amqp.core.Message;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
@@ -14,13 +16,16 @@ public class NotificationConsumer {
 
     private final ObjectMapper objectMapper;
     private final NotificationEventPublisher eventPublisher;
+    private final ProcessedEventRepository processedEventRepository;
 
     public NotificationConsumer(
             ObjectMapper objectMapper,
-            NotificationEventPublisher eventPublisher
+            NotificationEventPublisher eventPublisher,
+            ProcessedEventRepository processedEventRepository
     ) {
         this.objectMapper = objectMapper;
         this.eventPublisher = eventPublisher;
+        this.processedEventRepository = processedEventRepository;
     }
 
     @RabbitListener(
@@ -33,6 +38,11 @@ public class NotificationConsumer {
                 message.getBody(),
                 OrderCreatedEvent.class
         );
+
+        if (processedEventRepository.existsById(event.getOrderId())) {
+            System.out.println("Duplicate event detected. Skipping...");
+            return;
+        }
 
         System.out.println("================================");
         System.out.println("NEW ORDER RECEIVED!");
@@ -51,6 +61,10 @@ public class NotificationConsumer {
                 );
 
         eventPublisher.publishNotificationSent(notificationEvent);
+
+        processedEventRepository.save(
+                new ProcessedEvent(event.getOrderId())
+        );
 
         System.out.println("Notification confirmation published!");
     }
