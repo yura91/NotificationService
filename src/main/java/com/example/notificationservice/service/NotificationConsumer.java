@@ -23,7 +23,10 @@ public class NotificationConsumer {
         this.eventPublisher = eventPublisher;
     }
 
-    @RabbitListener(queues = "notification.queue")
+    @RabbitListener(
+            queues = "notification.queue",
+            containerFactory = "rabbitListenerContainerFactory"
+    )
     public void handleOrderCreated(Message message) throws IOException {
 
         OrderCreatedEvent event = objectMapper.readValue(
